@@ -132,6 +132,68 @@ PUT    /workshops/<id>         # Update workshop
 DELETE /workshops/<id>         # Delete workshop
 ```
 
+**Response Examples**:
+
+POST /workshops (Success - 201):
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid-1",
+    "title": "Python Basics",
+    "description": "Learn Python fundamentals",
+    "date": "2024-03-15",
+    "time": "14:00",
+    "duration": 120,
+    "location": "Room 101",
+    "capacity": 30,
+    "instructor": "Jane Doe",
+    "delivery_mode": "hybrid"
+  }
+}
+```
+
+GET /workshops (Success - 200):
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid-1",
+      "title": "Python Basics",
+      "date": "2024-03-15",
+      ...
+    }
+  ]
+}
+```
+
+GET /workshops/<id> (Not Found - 404):
+```json
+{
+  "success": false,
+  "error": "Workshop not found",
+  "data": {}
+}
+```
+
+PUT /workshops/<id> (Validation Error - 400):
+```json
+{
+  "success": false,
+  "error": "Invalid delivery_mode: must be one of online, face-to-face, hybrid",
+  "data": {}
+}
+```
+
+DELETE /workshops/<id> (Success - 200):
+```json
+{
+  "success": true,
+  "data": {}
+}
+```
+
 Query parameters for GET /workshops:
 - `start_date` (optional): ISO 8601 date (YYYY-MM-DD)
 - `end_date` (optional): ISO 8601 date (YYYY-MM-DD)
@@ -144,11 +206,77 @@ POST   /workshops/<workshop_id>/challenges    # Create challenge (organizer)
 POST   /challenges                            # Create challenge (participant)
 ```
 
+**Response Examples**:
+
+POST /workshops/<workshop_id>/challenges (Success - 201):
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid-2",
+    "workshop_id": "uuid-1",
+    "title": "Build a Calculator",
+    "description": "Create a simple calculator app",
+    "created_by": "organizer"
+  }
+}
+```
+
+POST /challenges (Conflict - 409):
+```json
+{
+  "success": false,
+  "error": "Participant has already created a challenge",
+  "data": {}
+}
+```
+
 #### Registration Routes
 
 ```python
 POST   /workshops/<workshop_id>/registrations # Register for workshop
 GET    /registrations                         # List all registrations
+```
+
+**Response Examples**:
+
+POST /workshops/<workshop_id>/registrations (Success - 201):
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid-4",
+    "workshop_id": "uuid-1",
+    "participant_name": "John Smith",
+    "participant_email": "john@example.com",
+    "registered_at": "2024-03-01T10:30:00Z"
+  }
+}
+```
+
+POST /workshops/<workshop_id>/registrations (Capacity Exceeded - 409):
+```json
+{
+  "success": false,
+  "error": "Workshop is at full capacity",
+  "data": {}
+}
+```
+
+GET /registrations (Success - 200):
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid-4",
+      "workshop_id": "uuid-1",
+      "participant_name": "John Smith",
+      "participant_email": "john@example.com",
+      "registered_at": "2024-03-01T10:30:00Z"
+    }
+  ]
+}
 ```
 
 ### Service Layer Interfaces
@@ -163,36 +291,41 @@ class WorkshopService:
     def create_workshop(self, data: dict) -> tuple[dict, int]:
         """
         Creates a new workshop.
-        Returns: (workshop_dict, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
-    def get_workshop(self, workshop_id: str) -> tuple[dict | None, int]:
+    def get_workshop(self, workshop_id: str) -> tuple[dict, int]:
         """
         Retrieves a workshop by ID.
-        Returns: (workshop_dict or None, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
     def list_workshops(self, start_date: str = None, end_date: str = None, 
-                      search: str = None) -> tuple[list[dict], int]:
+                      search: str = None) -> tuple[dict, int]:
         """
         Lists workshops with optional filtering.
-        Returns: (list of workshops, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": [...]} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
-    def update_workshop(self, workshop_id: str, data: dict) -> tuple[dict | None, int]:
+    def update_workshop(self, workshop_id: str, data: dict) -> tuple[dict, int]:
         """
         Updates an existing workshop.
-        Returns: (updated_workshop or None, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
-    def delete_workshop(self, workshop_id: str) -> int:
+    def delete_workshop(self, workshop_id: str) -> tuple[dict, int]:
         """
         Deletes a workshop.
-        Returns: status_code
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {}} or {"success": False, "error": "...", "data": {}}
         """
         pass
 ```
@@ -208,14 +341,16 @@ class ChallengeService:
     def create_organizer_challenge(self, workshop_id: str, data: dict) -> tuple[dict, int]:
         """
         Creates a challenge for a workshop (organizer).
-        Returns: (challenge_dict, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
     def create_participant_challenge(self, participant_id: str, data: dict) -> tuple[dict, int]:
         """
         Creates a challenge by a participant (limited to one).
-        Returns: (challenge_dict, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
 ```
@@ -232,14 +367,16 @@ class RegistrationService:
         """
         Registers a participant for a workshop.
         Enforces capacity limits and duplicate prevention.
-        Returns: (registration_dict, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": {...}} or {"success": False, "error": "...", "data": {}}
         """
         pass
     
-    def list_registrations(self) -> tuple[list[dict], int]:
+    def list_registrations(self) -> tuple[dict, int]:
         """
         Lists all registrations.
-        Returns: (list of registrations, status_code)
+        Returns: (response_dict with success/data/error, status_code)
+        Response format: {"success": True, "data": [...]} or {"success": False, "error": "...", "data": {}}
         """
         pass
 ```
@@ -440,11 +577,22 @@ class RegistrationStore:
 }
 ```
 
+### Success Response
+
+```python
+{
+    "success": bool,        # True for successful requests
+    "data": dict | list     # Response data (object or array)
+}
+```
+
 ### Error Response
 
 ```python
 {
-    "error": str            # Human-readable error message
+    "success": bool,        # False for failed requests
+    "error": str,           # Human-readable error message
+    "data": dict            # Empty object for failed requests
 }
 ```
 
@@ -574,7 +722,7 @@ The following properties represent the unique, non-redundant correctness guarant
 
 #### Property 6: Workshop Deletion Removes Workshop
 
-*For any* existing workshop, deleting it via DELETE should return 204 status, and subsequent GET requests for that workshop should return 404.
+*For any* existing workshop, deleting it via DELETE should return 200 status with `{"success": true, "data": {}}`, and subsequent GET requests for that workshop should return 404 with `{"success": false, "error": "...", "data": {}}`.
 
 **Validates: Requirements 5.1, 5.3**
 
@@ -598,7 +746,7 @@ The following properties represent the unique, non-redundant correctness guarant
 
 #### Property 10: All Responses Are Valid JSON
 
-*For any* API request (successful or error), the response should be valid JSON with appropriate Content-Type header set to application/json.
+*For any* API request (successful or error), the response should be valid JSON with appropriate Content-Type header set to application/json, and follow the standardized format with `success`, `data`, and (for errors) `error` fields.
 
 **Validates: Requirements 8.4, 10.2, 10.3**
 
@@ -618,7 +766,7 @@ The following properties represent the unique, non-redundant correctness guarant
 
 #### Property 13: Participant Challenge Creation Round-Trip
 
-*For any* valid participant challenge data with a participant identifier, creating a participant challenge via POST should return 201 status with a unique challenge ID, and the challenge should be persisted.
+*For any* valid participant challenge data with a participant identifier, creating a participant challenge via POST should return 201 status with `{"success": true, "data": {...}}` containing a unique challenge ID, and the challenge should be persisted.
 
 **Validates: Requirements 12.1, 12.5, 12.6**
 
@@ -690,41 +838,54 @@ The following properties represent the unique, non-redundant correctness guarant
 
 ### Error Response Strategy
 
-All errors follow a consistent JSON format:
+All API responses follow a consistent JSON format with a success indicator:
 
+**Successful Response**:
 ```json
 {
-    "error": "Human-readable error message describing what went wrong"
+    "success": true,
+    "data": {}
 }
 ```
+
+**Error Response**:
+```json
+{
+    "success": false,
+    "error": "Human-readable error message describing what went wrong",
+    "data": {}
+}
+```
+
+The `data` field contains the response payload for successful requests (object or array) and an empty object for failed requests.
 
 ### HTTP Status Code Mapping
 
 **Success Codes**:
-- `200 OK`: Successful GET, PUT operations
-- `201 Created`: Successful POST operations (returns created entity with ID)
-- `204 No Content`: Successful DELETE operations
+- `200 OK`: Successful GET, PUT operations (returns `{"success": true, "data": {...}}`)
+- `201 Created`: Successful POST operations (returns `{"success": true, "data": {...}}` with created entity)
+- `200 OK`: Successful DELETE operations (returns `{"success": true, "data": {}}`)
 
 **Client Error Codes**:
-- `400 Bad Request`: Invalid input data, validation failures, malformed JSON
-- `404 Not Found`: Resource does not exist (workshop, challenge, registration)
-- `409 Conflict`: Business rule violation (duplicate registration, capacity exceeded, participant challenge limit)
-- `415 Unsupported Media Type`: Invalid Content-Type header
+- `400 Bad Request`: Invalid input data, validation failures, malformed JSON (returns `{"success": false, "error": "...", "data": {}}`)
+- `404 Not Found`: Resource does not exist (returns `{"success": false, "error": "...", "data": {}}`)
+- `409 Conflict`: Business rule violation (returns `{"success": false, "error": "...", "data": {}}`)
+- `415 Unsupported Media Type`: Invalid Content-Type header (returns `{"success": false, "error": "...", "data": {}}`)
 
 **Server Error Codes**:
-- `500 Internal Server Error`: Unexpected errors, file I/O failures
+- `500 Internal Server Error`: Unexpected errors, file I/O failures (returns `{"success": false, "error": "...", "data": {}}`)
 
 ### Error Handling Patterns
 
-**Validation Errors**: Return 400 with specific field-level error messages indicating which constraint was violated.
+**Validation Errors**: Return 400 with `{"success": false, "error": "Specific field-level error message", "data": {}}`.
 
-**Resource Not Found**: Return 404 with message indicating which resource (workshop, challenge, registration) was not found.
+**Resource Not Found**: Return 404 with `{"success": false, "error": "Resource not found message", "data": {}}`.
 
-**Business Rule Violations**: Return 409 with message explaining which business rule was violated (duplicate, capacity, limit).
+**Business Rule Violations**: Return 409 with `{"success": false, "error": "Business rule violation message", "data": {}}`.
 
-**File I/O Errors**: Return 500 with generic error message (avoid exposing internal file paths or system details).
+**File I/O Errors**: Return 500 with `{"success": false, "error": "Generic error message", "data": {}}` (avoid exposing internal file paths or system details).
 
-**Malformed JSON**: Return 400 with message indicating JSON parsing failure.
+**Malformed JSON**: Return 400 with `{"success": false, "error": "JSON parsing failure message", "data": {}}`.
 
 ### Error Logging
 
@@ -794,12 +955,16 @@ def test_workshop_creation_round_trip(workshop_data):
     # Create workshop
     response = client.post('/workshops', json=workshop_data)
     assert response.status_code == 201
-    workshop_id = response.json['id']
+    response_json = response.json
+    assert response_json['success'] is True
+    workshop_id = response_json['data']['id']
     
     # Retrieve workshop
     response = client.get(f'/workshops/{workshop_id}')
     assert response.status_code == 200
-    retrieved = response.json
+    response_json = response.json
+    assert response_json['success'] is True
+    retrieved = response_json['data']
     
     # Verify data matches (excluding ID which is generated)
     for key in workshop_data:
