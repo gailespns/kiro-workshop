@@ -13,3 +13,5 @@
 2026-02-26 18:08:06,879 - app.main - ERROR - 404 Not Found: GET /nonexistent
 2026-02-26 18:08:06,879 - app.main - ERROR - 404 Not Found: GET /nonexistent
 2026-02-26 18:08:06,879 - app.main - ERROR - 404 Not Found: GET /nonexistent
+2026-02-26 18:33:35,183 - app.main - ERROR - 404 Not Found: GET /
+2026-02-26 18:33:35,432 - app.main - ERROR - 404 Not Found: GET /favicon.ico
