@@ -24,7 +24,7 @@ def create_app():
     # Configure CORS
     CORS(app, resources={
         r"/*": {
-            "origins": ["http://localhost:5173", "http://localhost:8080"],
+            "origins": ["http://localhost:5173", "http://localhost:5174", "http://localhost:8080"],
             "methods": ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization"],
             "expose_headers": ["Content-Type"],

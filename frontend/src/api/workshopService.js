@@ -63,6 +63,26 @@ class WorkshopService {
   }
 
   /**
+   * Create a new workshop
+   * @param {Object} data - Workshop data
+   * @returns {Promise<Object>} Created workshop object
+   */
+  async createWorkshop(data) {
+    try {
+      const response = await fetch(`${this.baseURL}/workshops`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      return await this._handleResponse(response);
+    } catch (error) {
+      throw this._handleError(error);
+    }
+  }
+
+  /**
    * Fetch challenges for a workshop with access control
    * @param {string} id - Workshop ID
    * @param {string} role - User role ('organizer' or 'participant')
