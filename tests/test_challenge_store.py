@@ -177,3 +177,108 @@ def test_multiple_creates_generate_unique_ids(challenge_store):
     # Verify all IDs are unique
     ids = [challenge1["id"], challenge2["id"], challenge3["id"]]
     assert len(ids) == len(set(ids))  # All IDs are unique
+
+
+def test_create_with_new_fields(challenge_store):
+    """Test that create() handles title, description, and html_content fields."""
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app",
+        "html_content": "<h2>Challenge Details</h2><p>Build a calculator with basic operations.</p>",
+        "workshop_id": "workshop-123",
+        "created_by": "organizer"
+    }
+    
+    created_challenge = challenge_store.create(challenge_data)
+    
+    # Verify all fields are preserved
+    assert created_challenge["title"] == challenge_data["title"]
+    assert created_challenge["description"] == challenge_data["description"]
+    assert created_challenge["html_content"] == challenge_data["html_content"]
+    assert created_challenge["workshop_id"] == challenge_data["workshop_id"]
+    assert created_challenge["created_by"] == challenge_data["created_by"]
+
+
+def test_create_with_empty_html_content(challenge_store):
+    """Test that create() allows empty html_content."""
+    challenge_data = {
+        "title": "Simple Challenge",
+        "description": "A challenge with no HTML content",
+        "html_content": "",
+        "workshop_id": "workshop-123",
+        "created_by": "organizer"
+    }
+    
+    created_challenge = challenge_store.create(challenge_data)
+    
+    # Verify empty html_content is preserved
+    assert created_challenge["html_content"] == ""
+
+
+def test_backward_compatibility_applies_defaults(challenge_store, temp_challenge_file):
+    """Test that reading challenges without new fields applies default values."""
+    # Manually write a challenge without the new fields to the file
+    old_challenge = {
+        "id": "old-challenge-id",
+        "workshop_id": "workshop-123",
+        "created_by": "organizer"
+    }
+    
+    with open(temp_challenge_file, 'w') as f:
+        json.dump([old_challenge], f)
+    
+    # Read challenges through the store
+    challenges = challenge_store.get_all()
+    
+    # Verify default values are applied
+    assert len(challenges) == 1
+    assert challenges[0]["id"] == "old-challenge-id"
+    assert challenges[0]["title"] == "Challenge"
+    assert challenges[0]["description"] == ""
+    assert challenges[0]["html_content"] == ""
+
+
+def test_backward_compatibility_preserves_existing_fields(challenge_store, temp_challenge_file):
+    """Test that backward compatibility doesn't overwrite existing new fields."""
+    # Manually write a challenge with some new fields
+    challenge_with_title = {
+        "id": "challenge-with-title",
+        "title": "Existing Title",
+        "workshop_id": "workshop-123",
+        "created_by": "organizer"
+    }
+    
+    with open(temp_challenge_file, 'w') as f:
+        json.dump([challenge_with_title], f)
+    
+    # Read challenges through the store
+    challenges = challenge_store.get_all()
+    
+    # Verify existing title is preserved and defaults are applied for missing fields
+    assert len(challenges) == 1
+    assert challenges[0]["title"] == "Existing Title"
+    assert challenges[0]["description"] == ""
+    assert challenges[0]["html_content"] == ""
+
+
+def test_get_by_participant_with_new_fields(challenge_store):
+    """Test that get_by_participant() works with new fields."""
+    challenge_data = {
+        "title": "Participant Challenge",
+        "description": "A challenge created by a participant",
+        "html_content": "<p>Challenge content</p>",
+        "created_by": "participant",
+        "participant_id": "participant@example.com"
+    }
+    
+    created_challenge = challenge_store.create(challenge_data)
+    
+    # Get challenges by participant
+    participant_challenges = challenge_store.get_by_participant("participant@example.com")
+    
+    # Verify challenge is returned with all fields
+    assert len(participant_challenges) == 1
+    assert participant_challenges[0]["id"] == created_challenge["id"]
+    assert participant_challenges[0]["title"] == challenge_data["title"]
+    assert participant_challenges[0]["description"] == challenge_data["description"]
+    assert participant_challenges[0]["html_content"] == challenge_data["html_content"]

@@ -169,3 +169,179 @@ def test_atomic_write_maintains_valid_json(temp_store):
     
     assert isinstance(data, list)
     assert len(data) == 2
+
+
+def test_create_applies_default_status(temp_store):
+    """Test that create() applies default status 'pending' when not provided"""
+    workshop_data = {
+        "title": "Python Basics",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online"
+    }
+    
+    created = temp_store.create(workshop_data)
+    
+    assert created["status"] == "pending"
+
+
+def test_create_applies_default_signups_enabled(temp_store):
+    """Test that create() applies default signups_enabled True when not provided"""
+    workshop_data = {
+        "title": "Python Basics",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online"
+    }
+    
+    created = temp_store.create(workshop_data)
+    
+    assert created["signups_enabled"] is True
+
+
+def test_create_preserves_provided_status(temp_store):
+    """Test that create() preserves status when explicitly provided"""
+    workshop_data = {
+        "title": "Python Basics",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online",
+        "status": "ongoing"
+    }
+    
+    created = temp_store.create(workshop_data)
+    
+    assert created["status"] == "ongoing"
+
+
+def test_create_preserves_provided_signups_enabled(temp_store):
+    """Test that create() preserves signups_enabled when explicitly provided"""
+    workshop_data = {
+        "title": "Python Basics",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online",
+        "signups_enabled": False
+    }
+    
+    created = temp_store.create(workshop_data)
+    
+    assert created["signups_enabled"] is False
+
+
+def test_get_by_id_applies_defaults_for_existing_data(temp_store):
+    """Test that get_by_id() applies defaults for workshops without new fields"""
+    # Manually create a workshop without new fields (simulating old data)
+    workshop_data = {
+        "id": "test-id-123",
+        "title": "Old Workshop",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online"
+    }
+    
+    # Write directly to file to bypass create() defaults
+    workshops = [workshop_data]
+    temp_store._write_workshops(workshops)
+    
+    # Retrieve and verify defaults are applied
+    retrieved = temp_store.get_by_id("test-id-123")
+    
+    assert retrieved is not None
+    assert retrieved["status"] == "pending"
+    assert retrieved["signups_enabled"] is True
+
+
+def test_get_all_applies_defaults_for_existing_data(temp_store):
+    """Test that get_all() applies defaults for workshops without new fields"""
+    # Manually create workshops without new fields (simulating old data)
+    workshops_data = [
+        {
+            "id": "test-id-1",
+            "title": "Old Workshop 1",
+            "date": "2024-03-15",
+            "time": "14:00",
+            "capacity": 30,
+            "delivery_mode": "online"
+        },
+        {
+            "id": "test-id-2",
+            "title": "Old Workshop 2",
+            "date": "2024-03-16",
+            "time": "15:00",
+            "capacity": 20,
+            "delivery_mode": "hybrid"
+        }
+    ]
+    
+    # Write directly to file to bypass create() defaults
+    temp_store._write_workshops(workshops_data)
+    
+    # Retrieve and verify defaults are applied
+    all_workshops = temp_store.get_all()
+    
+    assert len(all_workshops) == 2
+    for workshop in all_workshops:
+        assert workshop["status"] == "pending"
+        assert workshop["signups_enabled"] is True
+
+
+def test_update_preserves_status_and_signups_enabled(temp_store):
+    """Test that update() preserves status and signups_enabled fields"""
+    original = temp_store.create({
+        "title": "Original Title",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online",
+        "status": "ongoing",
+        "signups_enabled": False
+    })
+    
+    updated_data = {
+        "title": "Updated Title",
+        "date": "2024-03-16",
+        "time": "15:00",
+        "capacity": 40,
+        "delivery_mode": "hybrid",
+        "status": "completed",
+        "signups_enabled": True
+    }
+    
+    updated = temp_store.update(original["id"], updated_data)
+    
+    assert updated is not None
+    assert updated["status"] == "completed"
+    assert updated["signups_enabled"] is True
+
+
+def test_backward_compatibility_does_not_modify_stored_data(temp_store):
+    """Test that applying defaults does not modify the stored JSON file"""
+    # Manually create a workshop without new fields
+    workshop_data = {
+        "id": "test-id-123",
+        "title": "Old Workshop",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "capacity": 30,
+        "delivery_mode": "online"
+    }
+    
+    # Write directly to file
+    temp_store._write_workshops([workshop_data])
+    
+    # Retrieve (which applies defaults)
+    temp_store.get_by_id("test-id-123")
+    
+    # Read raw file and verify defaults were NOT persisted
+    with open(temp_store.file_path, 'r') as f:
+        stored_data = json.load(f)
+    
+    assert len(stored_data) == 1
+    assert "status" not in stored_data[0]
+    assert "signups_enabled" not in stored_data[0]

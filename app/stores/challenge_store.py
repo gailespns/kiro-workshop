@@ -47,12 +47,24 @@ class ChallengeStore:
     def _read_challenges(self) -> list[dict]:
         """
         Read all challenges from the JSON file.
+        Applies default values for backward compatibility.
         
         Returns:
-            List of challenge dictionaries
+            List of challenge dictionaries with default values applied
         """
         with open(self.file_path, 'r') as f:
-            return json.load(f)
+            challenges = json.load(f)
+        
+        # Apply default values for backward compatibility
+        for challenge in challenges:
+            if "title" not in challenge:
+                challenge["title"] = "Challenge"
+            if "description" not in challenge:
+                challenge["description"] = ""
+            if "html_content" not in challenge:
+                challenge["html_content"] = ""
+        
+        return challenges
     
     def _write_challenges(self, challenges: list[dict]):
         """
@@ -72,15 +84,25 @@ class ChallengeStore:
     def create(self, challenge: dict) -> dict:
         """
         Persist a new challenge with a generated unique ID.
+        Ensures new fields have default values if not provided.
         
         Args:
             challenge: Challenge data dictionary (without ID)
         
         Returns:
-            The created challenge with assigned ID
+            The created challenge with assigned ID and default values applied
         """
+        # Apply default values for new fields if not provided
+        challenge_with_defaults = {**challenge}
+        if "title" not in challenge_with_defaults:
+            challenge_with_defaults["title"] = "Challenge"
+        if "description" not in challenge_with_defaults:
+            challenge_with_defaults["description"] = ""
+        if "html_content" not in challenge_with_defaults:
+            challenge_with_defaults["html_content"] = ""
+        
         # Generate unique ID
-        challenge_with_id = {**challenge, "id": str(uuid.uuid4())}
+        challenge_with_id = {**challenge_with_defaults, "id": str(uuid.uuid4())}
         
         # Read existing challenges
         challenges = self._read_challenges()
@@ -92,6 +114,26 @@ class ChallengeStore:
         self._write_challenges(challenges)
         
         return challenge_with_id
+    
+    def get_by_workshop(self, workshop_id: str) -> list[dict]:
+        """
+        Retrieve all challenges for a specific workshop.
+        
+        Args:
+            workshop_id: The unique identifier of the workshop
+        
+        Returns:
+            List of challenge dictionaries for the workshop
+        """
+        challenges = self._read_challenges()
+        
+        # Filter challenges by workshop_id
+        workshop_challenges = [
+            challenge for challenge in challenges
+            if challenge.get("workshop_id") == workshop_id
+        ]
+        
+        return workshop_challenges
     
     def get_by_participant(self, participant_id: str) -> list[dict]:
         """
@@ -112,6 +154,26 @@ class ChallengeStore:
         ]
         
         return participant_challenges
+    
+    def get_by_workshop(self, workshop_id: str) -> list[dict]:
+        """
+        Retrieve all challenges for a specific workshop.
+        
+        Args:
+            workshop_id: The unique identifier of the workshop
+        
+        Returns:
+            List of challenge dictionaries for the workshop
+        """
+        challenges = self._read_challenges()
+        
+        # Filter challenges by workshop_id
+        workshop_challenges = [
+            challenge for challenge in challenges
+            if challenge.get("workshop_id") == workshop_id
+        ]
+        
+        return workshop_challenges
     
     def get_all(self) -> list[dict]:
         """

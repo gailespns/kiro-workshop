@@ -284,3 +284,89 @@ class WorkshopService:
                 "error": "Failed to delete workshop",
                 "data": {}
             }, 500
+    
+    def update_status(self, workshop_id: str, status: str) -> Tuple[dict, int]:
+        """
+        Updates workshop status.
+        
+        Args:
+            workshop_id: Workshop identifier
+            status: New status ("pending", "ongoing", or "completed")
+        
+        Returns:
+            Tuple of (response_dict, status_code)
+            Response format: {"success": True, "data": {...}} or 
+                           {"success": False, "error": "...", "data": {}}
+        """
+        try:
+            # Retrieve workshop by ID
+            workshop = self.workshop_store.get_by_id(workshop_id)
+            
+            # Return 404 if workshop not found
+            if workshop is None:
+                return {
+                    "success": False,
+                    "error": "Workshop not found",
+                    "data": {}
+                }, 404
+            
+            # Update status field
+            workshop["status"] = status
+            
+            # Persist to storage
+            updated_workshop = self.workshop_store.update(workshop_id, workshop)
+            
+            # Return updated workshop data
+            return {
+                "success": True,
+                "data": updated_workshop
+            }, 200
+        except Exception as e:
+            return {
+                "success": False,
+                "error": "Failed to update workshop status",
+                "data": {}
+            }, 500
+    
+    def update_signups(self, workshop_id: str, signups_enabled: bool) -> Tuple[dict, int]:
+        """
+        Updates signup availability.
+        
+        Args:
+            workshop_id: Workshop identifier
+            signups_enabled: Boolean flag for signup availability
+        
+        Returns:
+            Tuple of (response_dict, status_code)
+            Response format: {"success": True, "data": {...}} or 
+                           {"success": False, "error": "...", "data": {}}
+        """
+        try:
+            # Retrieve workshop by ID
+            workshop = self.workshop_store.get_by_id(workshop_id)
+            
+            # Return 404 if workshop not found
+            if workshop is None:
+                return {
+                    "success": False,
+                    "error": "Workshop not found",
+                    "data": {}
+                }, 404
+            
+            # Update signups_enabled field
+            workshop["signups_enabled"] = signups_enabled
+            
+            # Persist to storage
+            updated_workshop = self.workshop_store.update(workshop_id, workshop)
+            
+            # Return updated workshop data
+            return {
+                "success": True,
+                "data": updated_workshop
+            }, 200
+        except Exception as e:
+            return {
+                "success": False,
+                "error": "Failed to update workshop signups",
+                "data": {}
+            }, 500

@@ -6,8 +6,8 @@ This implementation extends the existing Workshop Management Backend with status
 
 ## Tasks
 
-- [ ] 1. Update backend data models and stores for new fields
-  - [ ] 1.1 Add status and signups_enabled fields to Workshop model
+- [x] 1. Update backend data models and stores for new fields
+  - [x] 1.1 Add status and signups_enabled fields to Workshop model
     - Update WorkshopStore to handle status field (default: "pending")
     - Update WorkshopStore to handle signups_enabled field (default: true)
     - Implement backward compatibility for existing workshops without new fields
@@ -25,7 +25,7 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 16: Backward Compatibility with Existing Data**
     - **Validates: Requirements 20.4, 20.5**
   
-  - [ ] 1.5 Add title, description, and html_content fields to Challenge model
+  - [x] 1.5 Add title, description, and html_content fields to Challenge model
     - Update ChallengeStore to handle title field (required, non-empty)
     - Update ChallengeStore to handle description field (required, non-empty)
     - Update ChallengeStore to handle html_content field (required, can be empty)
@@ -36,8 +36,8 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 10: Challenge Fields Round-Trip**
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.5**
 
-- [ ] 2. Add validation for new fields
-  - [ ] 2.1 Implement status validation in RequestValidator
+- [x] 2. Add validation for new fields
+  - [x] 2.1 Implement status validation in RequestValidator
     - Add VALID_STATUSES constant with ["pending", "ongoing", "completed"]
     - Implement validate_status() method
     - Return validation errors for invalid status values
@@ -47,7 +47,7 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 3: Invalid Status Rejection**
     - **Validates: Requirements 1.3, 2.5**
   
-  - [ ] 2.3 Implement signups_enabled validation in RequestValidator
+  - [x] 2.3 Implement signups_enabled validation in RequestValidator
     - Implement validate_signups_enabled() method
     - Verify value is boolean type
     - Return validation errors for non-boolean values
@@ -57,7 +57,7 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 5: Invalid Signups Enabled Rejection**
     - **Validates: Requirements 4.5**
   
-  - [ ] 2.5 Implement challenge field validation in RequestValidator
+  - [x] 2.5 Implement challenge field validation in RequestValidator
     - Extend validate_challenge() to check title is non-empty
     - Extend validate_challenge() to check description is non-empty
     - Allow html_content to be empty string
@@ -67,8 +67,8 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 11: Challenge Field Validation**
     - **Validates: Requirements 6.4**
 
-- [ ] 3. Implement workshop status update endpoint
-  - [ ] 3.1 Add PATCH /workshops/{id}/status route
+- [x] 3. Implement workshop status update endpoint
+  - [x] 3.1 Add PATCH /workshops/{id}/status route
     - Create route handler in workshop_routes.py
     - Extract status from request body
     - Call RequestValidator.validate_status()
@@ -82,7 +82,7 @@ This implementation extends the existing Workshop Management Backend with status
     - Test invalid status returns 400
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
   
-  - [ ] 3.3 Implement WorkshopService.update_status() method
+  - [x] 3.3 Implement WorkshopService.update_status() method
     - Retrieve workshop by ID
     - Return 404 if workshop not found
     - Update status field
@@ -94,8 +94,8 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 6: Non-Existent Workshop Returns 404** (status endpoint)
     - **Validates: Requirements 2.4, 10.5**
 
-- [ ] 4. Implement signup toggle endpoint
-  - [ ] 4.1 Add PATCH /workshops/{id}/signups route
+- [x] 4. Implement signup toggle endpoint
+  - [x] 4.1 Add PATCH /workshops/{id}/signups route
     - Create route handler in workshop_routes.py
     - Extract signups_enabled from request body
     - Call RequestValidator.validate_signups_enabled()
@@ -103,13 +103,13 @@ This implementation extends the existing Workshop Management Backend with status
     - Return 200 with updated workshop or appropriate error code
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
   
-  - [ ]* 4.2 Write unit tests for signup toggle endpoint
+  - [x]* 4.2 Write unit tests for signup toggle endpoint
     - Test successful signup toggle returns 200
     - Test non-existent workshop returns 404
     - Test non-boolean value returns 400
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
   
-  - [ ] 4.3 Implement WorkshopService.update_signups() method
+  - [x] 4.3 Implement WorkshopService.update_signups() method
     - Retrieve workshop by ID
     - Return 404 if workshop not found
     - Update signups_enabled field
@@ -121,16 +121,16 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 4: Signups Enabled Field Round-Trip**
     - **Validates: Requirements 3.1, 3.3, 4.2, 4.3**
 
-- [ ] 5. Checkpoint - Ensure all backend tests pass
+- [x] 5. Checkpoint - Ensure all backend tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Update existing workshop endpoints to include new fields
-  - [ ] 6.1 Update GET /workshops response to include status and signups_enabled
+- [x] 6. Update existing workshop endpoints to include new fields
+  - [x] 6.1 Update GET /workshops response to include status and signups_enabled
     - Modify workshop_routes.py GET /workshops handler
     - Ensure WorkshopStore returns new fields
     - _Requirements: 20.1_
   
-  - [ ] 6.2 Update GET /workshops/{id} response to include status and signups_enabled
+  - [x] 6.2 Update GET /workshops/{id} response to include status and signups_enabled
     - Modify workshop_routes.py GET /workshops/{id} handler
     - Ensure WorkshopStore returns new fields
     - _Requirements: 20.2_
@@ -139,15 +139,15 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 15: Workshop Response Includes New Fields**
     - **Validates: Requirements 20.1, 20.2**
 
-- [ ] 7. Implement registration eligibility checks
-  - [ ] 7.1 Add eligibility check to RegistrationService
+- [x] 7. Implement registration eligibility checks
+  - [x] 7.1 Add eligibility check to RegistrationService
     - Implement _check_registration_eligibility() method
     - Check workshop status is "pending"
     - Check signups_enabled is true
     - Return (is_eligible, error_message) tuple
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
   
-  - [ ] 7.2 Update RegistrationService.create_registration() to use eligibility check
+  - [x] 7.2 Update RegistrationService.create_registration() to use eligibility check
     - Call _check_registration_eligibility() before creating registration
     - Return 403 with appropriate error message if not eligible
     - Continue with existing capacity checks for eligible registrations
@@ -165,15 +165,15 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 9: Registration Rejection - Signups Disabled**
     - **Validates: Requirements 5.4**
 
-- [ ] 8. Implement challenge list endpoint with access control
-  - [ ] 8.1 Add GET /workshops/{id}/challenges route
+- [x] 8. Implement challenge list endpoint with access control
+  - [x] 8.1 Add GET /workshops/{id}/challenges route
     - Create route handler in challenge_routes.py (or workshop_routes.py)
     - Extract user_role and participant_email from query parameters
     - Call ChallengeService.list_challenges()
     - Return 200 with challenges or appropriate error code
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
   
-  - [ ] 8.2 Implement ChallengeService.list_challenges() method
+  - [x] 8.2 Implement ChallengeService.list_challenges() method
     - Retrieve workshop by ID
     - Return 404 if workshop not found
     - Call _check_challenge_access() to verify access
@@ -181,7 +181,7 @@ This implementation extends the existing Workshop Management Backend with status
     - Retrieve and return challenges for workshop
     - _Requirements: 10.2, 10.3, 10.4, 10.5_
   
-  - [ ] 8.3 Implement ChallengeService._check_challenge_access() method
+  - [x] 8.3 Implement ChallengeService._check_challenge_access() method
     - If user_role is "organizer", return (True, "")
     - If workshop status is "pending", return (False, "Challenges are not available during pending status")
     - If workshop status is "completed", return (False, "Workshop has ended, challenges are no longer available")
@@ -211,12 +211,12 @@ This implementation extends the existing Workshop Management Backend with status
     - Test non-existent workshop returns 404
     - _Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 9.1, 9.2, 9.3, 10.1, 10.2, 10.3, 10.4, 10.5_
 
-- [ ] 9. Add CORS configuration
-  - [ ] 9.1 Install flask-cors package
+- [x] 9. Add CORS configuration
+  - [x] 9.1 Install flask-cors package
     - Add flask-cors to requirements.txt
     - _Requirements: 11.1_
   
-  - [ ] 9.2 Configure CORS in app/main.py
+  - [x] 9.2 Configure CORS in app/main.py
     - Import CORS from flask_cors
     - Configure CORS with origins ["http://localhost:5173", "http://localhost:8080"]
     - Allow methods ["GET", "POST", "PATCH", "DELETE", "OPTIONS"]
@@ -233,28 +233,28 @@ This implementation extends the existing Workshop Management Backend with status
     - Test allowed methods are correct
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-- [ ] 10. Checkpoint - Ensure all backend tests pass
+- [x] 10. Checkpoint - Ensure all backend tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Set up Vue.js 3 frontend project
-  - [ ] 11.1 Create Vue.js 3 project with Vite
+- [x] 11. Set up Vue.js 3 frontend project
+  - [x] 11.1 Create Vue.js 3 project with Vite
     - Run `npm create vite@latest frontend -- --template vue`
     - Navigate to frontend directory
     - Install dependencies with `npm install`
     - _Requirements: 12.1_
   
-  - [ ] 11.2 Install Bootstrap 5 and dependencies
+  - [x] 11.2 Install Bootstrap 5 and dependencies
     - Install bootstrap with `npm install bootstrap@5`
     - Import Bootstrap CSS in main.js
     - _Requirements: 12.3, 13.1_
   
-  - [ ] 11.3 Configure API base URL
+  - [x] 11.3 Configure API base URL
     - Create config.js with API_BASE_URL constant
     - Set to "http://localhost:5000" for development
     - _Requirements: 12.1_
 
-- [ ] 12. Create API service layer
-  - [ ] 12.1 Implement WorkshopService API client
+- [x] 12. Create API service layer
+  - [x] 12.1 Implement WorkshopService API client
     - Create api/workshopService.js
     - Implement getWorkshops() method (GET /workshops)
     - Implement getWorkshop(id) method (GET /workshops/{id})
@@ -271,8 +271,8 @@ This implementation extends the existing Workshop Management Backend with status
     - Test network errors are handled
     - _Requirements: 12.1, 19.1, 19.2_
 
-- [ ] 13. Implement WorkshopList component
-  - [ ] 13.1 Create WorkshopList.vue component
+- [x] 13. Implement WorkshopList component
+  - [x] 13.1 Create WorkshopList.vue component
     - Set up component with Composition API
     - Create reactive state for workshops, loading, error, statusFilter, searchQuery
     - Implement fetchWorkshops() method to call API
@@ -303,8 +303,8 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 19: Combined Filter Correctness**
     - **Validates: Requirements 15.5**
 
-- [ ] 14. Implement FilterBar component
-  - [ ] 14.1 Create FilterBar.vue component
+- [x] 14. Implement FilterBar component
+  - [x] 14.1 Create FilterBar.vue component
     - Accept currentFilter prop
     - Accept onFilterChange callback prop
     - Render button group with "All", "Pending", "Ongoing", "Completed" buttons
@@ -318,8 +318,8 @@ This implementation extends the existing Workshop Management Backend with status
     - Test clicking button emits filter change event
     - _Requirements: 14.1, 14.2, 14.3, 14.4_
 
-- [ ] 15. Implement SearchBox component
-  - [ ] 15.1 Create SearchBox.vue component
+- [x] 15. Implement SearchBox component
+  - [x] 15.1 Create SearchBox.vue component
     - Accept modelValue prop
     - Accept onUpdate callback prop
     - Create local state for input value
@@ -333,8 +333,8 @@ This implementation extends the existing Workshop Management Backend with status
     - Test update event is emitted after debounce
     - _Requirements: 15.1, 15.4_
 
-- [ ] 16. Implement WorkshopCard component
-  - [ ] 16.1 Create WorkshopCard.vue component
+- [x] 16. Implement WorkshopCard component
+  - [x] 16.1 Create WorkshopCard.vue component
     - Accept workshop prop
     - Display title, description, date, time, location, capacity
     - Implement computed availableSpots property (capacity - registration count)
@@ -369,8 +369,8 @@ This implementation extends the existing Workshop Management Backend with status
     - **Property 22: Registration Button Disabled When Full**
     - **Validates: Requirements 17.2**
 
-- [ ] 17. Implement WorkshopDetails component
-  - [ ] 17.1 Create WorkshopDetails.vue component
+- [x] 17. Implement WorkshopDetails component
+  - [x] 17.1 Create WorkshopDetails.vue component
     - Accept workshopId prop
     - Create reactive state for workshop, loading, error, registrationForm, submitting, registrationError, registrationSuccess
     - Implement fetchWorkshopDetails() method
@@ -393,32 +393,32 @@ This implementation extends the existing Workshop Management Backend with status
     - Test back to list navigation
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5_
 
-- [ ] 18. Implement error handling and loading states
-  - [ ] 18.1 Add error alert component to WorkshopList
+- [x] 18. Implement error handling and loading states
+  - [x] 18.1 Add error alert component to WorkshopList
     - Display Bootstrap alert with error message
     - Add dismiss button
     - Add retry button
     - _Requirements: 12.5, 19.1, 19.2, 19.3, 19.4, 19.5_
   
-  - [ ] 18.2 Add loading spinner to WorkshopList
+  - [x] 18.2 Add loading spinner to WorkshopList
     - Display Bootstrap spinner while loading
     - Center spinner in viewport
     - _Requirements: 12.4_
   
-  - [ ] 18.3 Add error handling to WorkshopDetails
+  - [x] 18.3 Add error handling to WorkshopDetails
     - Display error alerts for fetch failures
     - Display error alerts for registration failures
     - Provide retry functionality
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
 
-- [ ] 19. Wire frontend components together
-  - [ ] 19.1 Create main App.vue component
+- [x] 19. Wire frontend components together
+  - [x] 19.1 Create main App.vue component
     - Set up routing between WorkshopList and WorkshopDetails
     - Handle navigation state
     - Apply Bootstrap container layout
     - _Requirements: 12.3, 18.3_
   
-  - [ ] 19.2 Update main.js entry point
+  - [x] 19.2 Update main.js entry point
     - Import and mount App component
     - Import Bootstrap CSS
     - _Requirements: 12.3_
@@ -430,10 +430,10 @@ This implementation extends the existing Workshop Management Backend with status
     - Test registration flow from details view
     - _Requirements: 12.1, 14.4, 15.4, 18.1, 18.2, 18.3, 18.4_
 
-- [ ] 20. Checkpoint - Ensure all frontend tests pass
+- [x] 20. Checkpoint - Ensure all frontend tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 21. End-to-end integration testing
+- [x] 21. End-to-end integration testing
   - [ ]* 21.1 Write E2E test for status management flow
     - Start backend server
     - Create workshop with default status
@@ -477,7 +477,7 @@ This implementation extends the existing Workshop Management Backend with status
     - Verify available spots decrease
     - _Requirements: 11.1, 12.1, 12.2, 14.2, 14.3, 15.2, 15.3, 16.1, 16.2, 17.1, 18.1, 18.2_
 
-- [ ] 22. Final checkpoint - Ensure all tests pass
+- [x] 22. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

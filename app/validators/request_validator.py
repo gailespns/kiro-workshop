@@ -20,6 +20,9 @@ class RequestValidator:
     # Valid delivery modes for workshops
     VALID_DELIVERY_MODES = {"online", "face-to-face", "hybrid"}
     
+    # Valid workshop statuses
+    VALID_STATUSES = {"pending", "ongoing", "completed"}
+    
     # Field length constraints
     TITLE_MIN_LENGTH = 1
     TITLE_MAX_LENGTH = 200
@@ -114,6 +117,9 @@ class RequestValidator:
         
         Checks:
         - Required fields: title, description
+        - Title is non-empty
+        - Description is non-empty
+        - html_content can be empty string
         - For participant challenges: participant_id is required
         
         Args:
@@ -130,6 +136,18 @@ class RequestValidator:
         for field in required_fields:
             if field not in data or data[field] is None or data[field] == "":
                 errors.append(f"Missing required field: {field}")
+        
+        # Validate title is non-empty (additional check beyond required field check)
+        if "title" in data and data["title"] is not None:
+            title = data["title"]
+            if isinstance(title, str) and len(title.strip()) == 0:
+                errors.append("Title must be non-empty")
+        
+        # Validate description is non-empty (additional check beyond required field check)
+        if "description" in data and data["description"] is not None:
+            description = data["description"]
+            if isinstance(description, str) and len(description.strip()) == 0:
+                errors.append("Description must be non-empty")
         
         # For participant challenges, participant_id is required
         if is_participant:
@@ -168,6 +186,48 @@ class RequestValidator:
         email = data.get("participant_email", "")
         if not self.validate_email_format(email):
             errors.append("Invalid email format")
+        
+        return (len(errors) == 0, errors)
+    
+    def validate_status(self, status: str) -> Tuple[bool, list[str]]:
+        """
+        Validates workshop status value.
+        
+        Checks:
+        - Status is one of: pending, ongoing, completed
+        
+        Args:
+            status: Status string to validate
+        
+        Returns:
+            Tuple of (is_valid, list of error messages)
+        """
+        errors = []
+        
+        if not status or not isinstance(status, str):
+            errors.append("Status is required")
+        elif status not in self.VALID_STATUSES:
+            errors.append(f"Invalid status: must be one of {', '.join(sorted(self.VALID_STATUSES))}")
+        
+        return (len(errors) == 0, errors)
+    
+    def validate_signups_enabled(self, signups_enabled: any) -> Tuple[bool, list[str]]:
+        """
+        Validates signups_enabled value is boolean.
+        
+        Checks:
+        - Value is boolean type
+        
+        Args:
+            signups_enabled: Value to validate
+        
+        Returns:
+            Tuple of (is_valid, list of error messages)
+        """
+        errors = []
+        
+        if not isinstance(signups_enabled, bool):
+            errors.append("signups_enabled must be a boolean")
         
         return (len(errors) == 0, errors)
     

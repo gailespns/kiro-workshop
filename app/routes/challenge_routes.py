@@ -96,3 +96,32 @@ def create_participant_challenge():
             "error": "Request body must be valid JSON",
             "data": {}
         }), 400
+
+
+@challenge_bp.route('/workshops/<workshop_id>/challenges', methods=['GET'])
+def list_challenges(workshop_id):
+    """
+    Get challenges for a workshop with access control.
+    
+    Args:
+        workshop_id: The unique identifier of the workshop
+    
+    Query parameters:
+        user_role (optional): "organizer" or "participant" (default: "participant")
+        participant_email (optional): Email of participant for registration check
+    
+    Returns:
+        200: List of challenges
+        403: Access denied
+        404: Workshop not found
+    """
+    # Extract query parameters
+    user_role = request.args.get('user_role', 'participant')
+    participant_email = request.args.get('participant_email')
+    
+    # Call service to list challenges
+    challenge_service = get_challenge_service()
+    response, status_code = challenge_service.list_challenges(
+        workshop_id, user_role, participant_email
+    )
+    return jsonify(response), status_code

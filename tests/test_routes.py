@@ -617,3 +617,248 @@ def test_success_response_format(client):
     assert 'data' in data
     assert data['success'] is True
     assert isinstance(data['data'], list)
+
+
+
+def test_list_challenges_organizer_access(client):
+    """Test organizer can list challenges regardless of workshop status."""
+    # Create a workshop
+    workshop_data = {
+        "title": "Python Workshop",
+        "description": "Learn Python",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "duration": 120,
+        "location": "Room 101",
+        "capacity": 30,
+        "instructor": "Jane Doe",
+        "delivery_mode": "hybrid"
+    }
+    
+    response = client.post('/workshops', 
+                          data=json.dumps(workshop_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    workshop_id = response.get_json()['data']['id']
+    
+    # Create a challenge
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/challenges',
+                          data=json.dumps(challenge_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # List challenges as organizer
+    response = client.get(f'/workshops/{workshop_id}/challenges?user_role=organizer')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+    assert len(data['data']) == 1
+    assert data['data'][0]['title'] == "Build a Calculator"
+
+
+def test_list_challenges_participant_pending_denied(client):
+    """Test participant cannot list challenges during pending status."""
+    # Create a workshop (default status is pending)
+    workshop_data = {
+        "title": "Python Workshop",
+        "description": "Learn Python",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "duration": 120,
+        "location": "Room 101",
+        "capacity": 30,
+        "instructor": "Jane Doe",
+        "delivery_mode": "hybrid"
+    }
+    
+    response = client.post('/workshops', 
+                          data=json.dumps(workshop_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    workshop_id = response.get_json()['data']['id']
+    
+    # Create a challenge
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/challenges',
+                          data=json.dumps(challenge_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # Try to list challenges as participant
+    response = client.get(f'/workshops/{workshop_id}/challenges?user_role=participant&participant_email=test@example.com')
+    assert response.status_code == 403
+    data = response.get_json()
+    assert data['success'] is False
+    assert "not available during pending status" in data['error']
+
+
+def test_list_challenges_registered_participant_ongoing(client):
+    """Test registered participant can list challenges during ongoing status."""
+    # Create a workshop with ongoing status
+    workshop_data = {
+        "title": "Python Workshop",
+        "description": "Learn Python",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "duration": 120,
+        "location": "Room 101",
+        "capacity": 30,
+        "instructor": "Jane Doe",
+        "delivery_mode": "hybrid",
+        "status": "ongoing"
+    }
+    
+    response = client.post('/workshops', 
+                          data=json.dumps(workshop_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    workshop_id = response.get_json()['data']['id']
+    
+    # Register a participant
+    registration_data = {
+        "participant_name": "Test User",
+        "participant_email": "test@example.com"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/registrations',
+                          data=json.dumps(registration_data),
+                          content_type='application/json')
+    # This will fail because status is ongoing, not pending
+    # Let's update the workshop to pending first, register, then update to ongoing
+    
+    # Update workshop to pending
+    response = client.patch(f'/workshops/{workshop_id}/status',
+                           data=json.dumps({"status": "pending"}),
+                           content_type='application/json')
+    assert response.status_code == 200
+    
+    # Register participant
+    response = client.post(f'/workshops/{workshop_id}/registrations',
+                          data=json.dumps(registration_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # Update workshop to ongoing
+    response = client.patch(f'/workshops/{workshop_id}/status',
+                           data=json.dumps({"status": "ongoing"}),
+                           content_type='application/json')
+    assert response.status_code == 200
+    
+    # Create a challenge
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/challenges',
+                          data=json.dumps(challenge_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # List challenges as registered participant
+    response = client.get(f'/workshops/{workshop_id}/challenges?user_role=participant&participant_email=test@example.com')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+    assert len(data['data']) == 1
+    assert data['data'][0]['title'] == "Build a Calculator"
+
+
+def test_list_challenges_unregistered_participant_ongoing_denied(client):
+    """Test unregistered participant cannot list challenges during ongoing status."""
+    # Create a workshop with ongoing status
+    workshop_data = {
+        "title": "Python Workshop",
+        "description": "Learn Python",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "duration": 120,
+        "location": "Room 101",
+        "capacity": 30,
+        "instructor": "Jane Doe",
+        "delivery_mode": "hybrid",
+        "status": "ongoing"
+    }
+    
+    response = client.post('/workshops', 
+                          data=json.dumps(workshop_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    workshop_id = response.get_json()['data']['id']
+    
+    # Create a challenge
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/challenges',
+                          data=json.dumps(challenge_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # Try to list challenges as unregistered participant
+    response = client.get(f'/workshops/{workshop_id}/challenges?user_role=participant&participant_email=unregistered@example.com')
+    assert response.status_code == 403
+    data = response.get_json()
+    assert data['success'] is False
+    assert "Only registered participants can view challenges" in data['error']
+
+
+def test_list_challenges_participant_completed_denied(client):
+    """Test participant cannot list challenges during completed status."""
+    # Create a workshop with completed status
+    workshop_data = {
+        "title": "Python Workshop",
+        "description": "Learn Python",
+        "date": "2024-03-15",
+        "time": "14:00",
+        "duration": 120,
+        "location": "Room 101",
+        "capacity": 30,
+        "instructor": "Jane Doe",
+        "delivery_mode": "hybrid",
+        "status": "completed"
+    }
+    
+    response = client.post('/workshops', 
+                          data=json.dumps(workshop_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    workshop_id = response.get_json()['data']['id']
+    
+    # Create a challenge
+    challenge_data = {
+        "title": "Build a Calculator",
+        "description": "Create a simple calculator app"
+    }
+    
+    response = client.post(f'/workshops/{workshop_id}/challenges',
+                          data=json.dumps(challenge_data),
+                          content_type='application/json')
+    assert response.status_code == 201
+    
+    # Try to list challenges as participant
+    response = client.get(f'/workshops/{workshop_id}/challenges?user_role=participant&participant_email=test@example.com')
+    assert response.status_code == 403
+    data = response.get_json()
+    assert data['success'] is False
+    assert "Workshop has ended" in data['error']
+
+
+def test_list_challenges_workshop_not_found(client):
+    """Test listing challenges for non-existent workshop returns 404."""
+    response = client.get('/workshops/non-existent-id/challenges?user_role=organizer')
+    assert response.status_code == 404
+    data = response.get_json()
+    assert data['success'] is False
+    assert "not found" in data['error'].lower()

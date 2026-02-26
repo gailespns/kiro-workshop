@@ -69,6 +69,26 @@ class WorkshopStore:
         # Atomic rename
         os.replace(temp_path, self.file_path)
     
+    def _apply_defaults(self, workshop: dict) -> dict:
+        """
+        Apply default values for status and signups_enabled fields
+        to support backward compatibility with existing workshops.
+        
+        Args:
+            workshop: Workshop dictionary
+        
+        Returns:
+            Workshop dictionary with default values applied
+        """
+        workshop_with_defaults = workshop.copy()
+        
+        if "status" not in workshop_with_defaults:
+            workshop_with_defaults["status"] = "pending"
+        if "signups_enabled" not in workshop_with_defaults:
+            workshop_with_defaults["signups_enabled"] = True
+        
+        return workshop_with_defaults
+    
     def create(self, workshop: dict) -> dict:
         """
         Persist a new workshop with a generated unique ID.
@@ -79,8 +99,14 @@ class WorkshopStore:
         Returns:
             The created workshop with assigned ID
         """
-        # Generate unique ID
+        # Generate unique ID and apply defaults for new fields
         workshop_with_id = {**workshop, "id": str(uuid.uuid4())}
+        
+        # Apply default values for status and signups_enabled if not provided
+        if "status" not in workshop_with_id:
+            workshop_with_id["status"] = "pending"
+        if "signups_enabled" not in workshop_with_id:
+            workshop_with_id["signups_enabled"] = True
         
         # Read existing workshops
         workshops = self._read_workshops()
@@ -107,7 +133,8 @@ class WorkshopStore:
         
         for workshop in workshops:
             if workshop.get("id") == workshop_id:
-                return workshop
+                # Apply default values for backward compatibility
+                return self._apply_defaults(workshop)
         
         return None
     
@@ -118,7 +145,9 @@ class WorkshopStore:
         Returns:
             List of all workshop dictionaries
         """
-        return self._read_workshops()
+        workshops = self._read_workshops()
+        # Apply default values for backward compatibility
+        return [self._apply_defaults(workshop) for workshop in workshops]
     
     def update(self, workshop_id: str, workshop: dict) -> Optional[dict]:
         """

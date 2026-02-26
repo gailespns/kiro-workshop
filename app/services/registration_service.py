@@ -29,6 +29,28 @@ class RegistrationService:
         self.workshop_store = workshop_store
         self.validator = validator
     
+    def _check_registration_eligibility(self, workshop: dict) -> Tuple[bool, str]:
+        """
+        Checks if registration is allowed based on status and signup settings.
+        
+        Args:
+            workshop: Workshop dictionary with status and signups_enabled
+        
+        Returns:
+            (is_eligible: bool, error_message: str)
+        """
+        # Check if signups are enabled
+        signups_enabled = workshop.get("signups_enabled", True)
+        if not signups_enabled:
+            return False, "Signups are currently disabled"
+        
+        # Check if workshop status is pending
+        status = workshop.get("status", "pending")
+        if status != "pending":
+            return False, "Workshop is not accepting registrations"
+        
+        return True, ""
+    
     def create_registration(self, workshop_id: str, data: dict) -> Tuple[dict, int]:
         """
         Registers a participant for a workshop.
@@ -62,6 +84,15 @@ class RegistrationService:
                 "error": "Failed to validate workshop",
                 "data": {}
             }, 500
+        
+        # Check registration eligibility
+        is_eligible, error_message = self._check_registration_eligibility(workshop)
+        if not is_eligible:
+            return {
+                "success": False,
+                "error": error_message,
+                "data": {}
+            }, 403
         
         # Validate registration data
         is_valid, errors = self.validator.validate_registration(data)
@@ -129,6 +160,28 @@ class RegistrationService:
                 "error": "Failed to create registration",
                 "data": {}
             }, 500
+    def _check_registration_eligibility(self, workshop: dict) -> Tuple[bool, str]:
+        """
+        Checks if registration is allowed based on status and signup settings.
+
+        Args:
+            workshop: Workshop dictionary with status and signups_enabled
+
+        Returns:
+            (is_eligible: bool, error_message: str)
+        """
+        # Check if signups are enabled
+        signups_enabled = workshop.get("signups_enabled", True)
+        if not signups_enabled:
+            return False, "Signups are currently disabled"
+
+        # Check if workshop status is pending
+        status = workshop.get("status", "pending")
+        if status != "pending":
+            return False, "Workshop is not accepting registrations"
+
+        return True, ""
+
     
     def list_registrations(self) -> Tuple[dict, int]:
         """

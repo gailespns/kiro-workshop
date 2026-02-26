@@ -634,3 +634,175 @@ class TestEmailFormatValidation:
     def test_none_email(self):
         """Test None email value."""
         assert self.validator.validate_email_format(None) is False
+
+
+
+class TestStatusValidation:
+    """Tests for status validation."""
+    
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.validator = RequestValidator()
+    
+    def test_valid_status_pending(self):
+        """Test validation passes for 'pending' status."""
+        is_valid, errors = self.validator.validate_status("pending")
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_valid_status_ongoing(self):
+        """Test validation passes for 'ongoing' status."""
+        is_valid, errors = self.validator.validate_status("ongoing")
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_valid_status_completed(self):
+        """Test validation passes for 'completed' status."""
+        is_valid, errors = self.validator.validate_status("completed")
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_invalid_status(self):
+        """Test validation fails for invalid status."""
+        is_valid, errors = self.validator.validate_status("invalid")
+        
+        assert is_valid is False
+        assert any("Invalid status" in error for error in errors)
+    
+    def test_empty_status(self):
+        """Test validation fails for empty status."""
+        is_valid, errors = self.validator.validate_status("")
+        
+        assert is_valid is False
+        assert "Status is required" in errors
+    
+    def test_none_status(self):
+        """Test validation fails for None status."""
+        is_valid, errors = self.validator.validate_status(None)
+        
+        assert is_valid is False
+        assert "Status is required" in errors
+    
+    def test_non_string_status(self):
+        """Test validation fails for non-string status."""
+        is_valid, errors = self.validator.validate_status(123)
+        
+        assert is_valid is False
+        assert "Status is required" in errors
+
+
+class TestSignupsEnabledValidation:
+    """Tests for signups_enabled validation."""
+    
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.validator = RequestValidator()
+    
+    def test_valid_signups_enabled_true(self):
+        """Test validation passes for True value."""
+        is_valid, errors = self.validator.validate_signups_enabled(True)
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_valid_signups_enabled_false(self):
+        """Test validation passes for False value."""
+        is_valid, errors = self.validator.validate_signups_enabled(False)
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_invalid_signups_enabled_string(self):
+        """Test validation fails for string value."""
+        is_valid, errors = self.validator.validate_signups_enabled("true")
+        
+        assert is_valid is False
+        assert "signups_enabled must be a boolean" in errors
+    
+    def test_invalid_signups_enabled_integer(self):
+        """Test validation fails for integer value."""
+        is_valid, errors = self.validator.validate_signups_enabled(1)
+        
+        assert is_valid is False
+        assert "signups_enabled must be a boolean" in errors
+    
+    def test_invalid_signups_enabled_none(self):
+        """Test validation fails for None value."""
+        is_valid, errors = self.validator.validate_signups_enabled(None)
+        
+        assert is_valid is False
+        assert "signups_enabled must be a boolean" in errors
+
+
+class TestChallengeFieldValidation:
+    """Tests for extended challenge field validation."""
+    
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.validator = RequestValidator()
+    
+    def test_valid_challenge_with_all_fields(self):
+        """Test validation passes with all fields including html_content."""
+        data = {
+            "title": "Build a Calculator",
+            "description": "Create a simple calculator app",
+            "html_content": "<h2>Challenge Details</h2><p>Build a calculator...</p>"
+        }
+        
+        is_valid, errors = self.validator.validate_challenge(data)
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_valid_challenge_with_empty_html_content(self):
+        """Test validation passes with empty html_content."""
+        data = {
+            "title": "Build a Calculator",
+            "description": "Create a simple calculator app",
+            "html_content": ""
+        }
+        
+        is_valid, errors = self.validator.validate_challenge(data)
+        
+        assert is_valid is True
+        assert len(errors) == 0
+    
+    def test_invalid_challenge_whitespace_only_title(self):
+        """Test validation fails when title is whitespace only."""
+        data = {
+            "title": "   ",
+            "description": "Create a simple calculator app"
+        }
+        
+        is_valid, errors = self.validator.validate_challenge(data)
+        
+        assert is_valid is False
+        assert "Title must be non-empty" in errors
+    
+    def test_invalid_challenge_whitespace_only_description(self):
+        """Test validation fails when description is whitespace only."""
+        data = {
+            "title": "Build a Calculator",
+            "description": "   "
+        }
+        
+        is_valid, errors = self.validator.validate_challenge(data)
+        
+        assert is_valid is False
+        assert "Description must be non-empty" in errors
+    
+    def test_invalid_challenge_both_whitespace(self):
+        """Test validation fails when both title and description are whitespace."""
+        data = {
+            "title": "   ",
+            "description": "   "
+        }
+        
+        is_valid, errors = self.validator.validate_challenge(data)
+        
+        assert is_valid is False
+        assert "Title must be non-empty" in errors
+        assert "Description must be non-empty" in errors

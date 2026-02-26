@@ -317,6 +317,131 @@ class TestCreateRegistration:
         assert response["success"] is False
         assert "error" in response
         assert response["data"] == {}
+    
+    def test_create_registration_eligible_pending_and_enabled(self, registration_service, 
+                                                              workshop_store, valid_workshop_data,
+                                                              valid_registration_data):
+        """Test registration succeeds when status is pending and signups are enabled."""
+        # Create a workshop with status="pending" and signups_enabled=True
+        workshop_data = {
+            **valid_workshop_data,
+            "status": "pending",
+            "signups_enabled": True
+        }
+        workshop = workshop_store.create(workshop_data)
+        workshop_id = workshop["id"]
+        
+        # Create registration should succeed
+        response, status_code = registration_service.create_registration(
+            workshop_id, valid_registration_data
+        )
+        
+        assert status_code == 201
+        assert response["success"] is True
+        assert "data" in response
+        assert response["data"]["workshop_id"] == workshop_id
+    
+    def test_create_registration_rejected_wrong_status_ongoing(self, registration_service,
+                                                               workshop_store, valid_workshop_data,
+                                                               valid_registration_data):
+        """Test registration is rejected when workshop status is ongoing."""
+        # Create a workshop with status="ongoing"
+        workshop_data = {
+            **valid_workshop_data,
+            "status": "ongoing",
+            "signups_enabled": True
+        }
+        workshop = workshop_store.create(workshop_data)
+        workshop_id = workshop["id"]
+        
+        # Create registration should be rejected
+        response, status_code = registration_service.create_registration(
+            workshop_id, valid_registration_data
+        )
+        
+        assert status_code == 403
+        assert response["success"] is False
+        assert response["error"] == "Workshop is not accepting registrations"
+        assert response["data"] == {}
+    
+    def test_create_registration_rejected_wrong_status_completed(self, registration_service,
+                                                                 workshop_store, valid_workshop_data,
+                                                                 valid_registration_data):
+        """Test registration is rejected when workshop status is completed."""
+        # Create a workshop with status="completed"
+        workshop_data = {
+            **valid_workshop_data,
+            "status": "completed",
+            "signups_enabled": True
+        }
+        workshop = workshop_store.create(workshop_data)
+        workshop_id = workshop["id"]
+        
+        # Create registration should be rejected
+        response, status_code = registration_service.create_registration(
+            workshop_id, valid_registration_data
+        )
+        
+        assert status_code == 403
+        assert response["success"] is False
+        assert response["error"] == "Workshop is not accepting registrations"
+        assert response["data"] == {}
+    
+    def test_create_registration_rejected_signups_disabled(self, registration_service,
+                                                          workshop_store, valid_workshop_data,
+                                                          valid_registration_data):
+        """Test registration is rejected when signups are disabled."""
+        # Create a workshop with signups_enabled=False
+        workshop_data = {
+            **valid_workshop_data,
+            "status": "pending",
+            "signups_enabled": False
+        }
+        workshop = workshop_store.create(workshop_data)
+        workshop_id = workshop["id"]
+        
+        # Create registration should be rejected
+        response, status_code = registration_service.create_registration(
+            workshop_id, valid_registration_data
+        )
+        
+        assert status_code == 403
+        assert response["success"] is False
+        assert response["error"] == "Signups are currently disabled"
+        assert response["data"] == {}
+    
+    def test_create_registration_capacity_check_after_eligibility(self, registration_service,
+                                                                  workshop_store, valid_workshop_data,
+                                                                  valid_registration_data):
+        """Test that capacity checks still work for eligible registrations."""
+        # Create a workshop with capacity 1, status="pending", signups_enabled=True
+        workshop_data = {
+            **valid_workshop_data,
+            "capacity": 1,
+            "status": "pending",
+            "signups_enabled": True
+        }
+        workshop = workshop_store.create(workshop_data)
+        workshop_id = workshop["id"]
+        
+        # First registration should succeed
+        response1, status_code1 = registration_service.create_registration(
+            workshop_id, valid_registration_data
+        )
+        assert status_code1 == 201
+        assert response1["success"] is True
+        
+        # Second registration should fail due to capacity
+        second_registration_data = {
+            "participant_name": "Jane Doe",
+            "participant_email": "jane@example.com"
+        }
+        response2, status_code2 = registration_service.create_registration(
+            workshop_id, second_registration_data
+        )
+        assert status_code2 == 409
+        assert response2["success"] is False
+        assert "capacity" in response2["error"].lower()
 
 
 class TestListRegistrations:

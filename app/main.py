@@ -8,6 +8,7 @@ It sets up error handlers, logging, and provides the application factory.
 import logging
 import traceback
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 from logging.handlers import RotatingFileHandler
 
 
@@ -19,6 +20,17 @@ def create_app():
         Flask: Configured Flask application instance
     """
     app = Flask(__name__)
+    
+    # Configure CORS
+    CORS(app, resources={
+        r"/*": {
+            "origins": ["http://localhost:5173", "http://localhost:8080"],
+            "methods": ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+            "expose_headers": ["Content-Type"],
+            "supports_credentials": False
+        }
+    })
     
     # Configure logging
     setup_logging(app)
@@ -110,7 +122,7 @@ def initialize_services(app):
     
     # Initialize services with dependency injection
     app.config['workshop_service'] = WorkshopService(workshop_store, validator)
-    app.config['challenge_service'] = ChallengeService(challenge_store, workshop_store, validator)
+    app.config['challenge_service'] = ChallengeService(challenge_store, workshop_store, validator, registration_store)
     app.config['registration_service'] = RegistrationService(registration_store, workshop_store, validator)
 
 

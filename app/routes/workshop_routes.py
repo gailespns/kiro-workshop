@@ -167,3 +167,117 @@ def delete_workshop(workshop_id):
     workshop_service = get_workshop_service()
     response, status_code = workshop_service.delete_workshop(workshop_id)
     return jsonify(response), status_code
+
+
+@workshop_bp.route('/workshops/<workshop_id>/status', methods=['PATCH'])
+def update_workshop_status(workshop_id):
+    """
+    Update workshop status.
+    
+    Args:
+        workshop_id: The unique identifier of the workshop
+    
+    Expected JSON body:
+    {
+        "status": str ("pending", "ongoing", or "completed")
+    }
+    
+    Returns:
+        200: Workshop status updated successfully
+        400: Invalid status value or malformed JSON
+        404: Workshop not found
+    """
+    try:
+        data = request.get_json()
+        
+        if data is None:
+            return jsonify({
+                "success": False,
+                "error": "Request body must be valid JSON",
+                "data": {}
+            }), 400
+        
+        # Extract status from request body
+        status = data.get("status")
+        
+        # Get validator from app context
+        validator = current_app.config['validator']
+        
+        # Validate status
+        is_valid, errors = validator.validate_status(status)
+        
+        if not is_valid:
+            return jsonify({
+                "success": False,
+                "error": "; ".join(errors),
+                "data": {}
+            }), 400
+        
+        # Call service to update status
+        workshop_service = get_workshop_service()
+        response, status_code = workshop_service.update_status(workshop_id, status)
+        return jsonify(response), status_code
+    
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": "Request body must be valid JSON",
+            "data": {}
+        }), 400
+
+
+@workshop_bp.route('/workshops/<workshop_id>/signups', methods=['PATCH'])
+def update_workshop_signups(workshop_id):
+    """
+    Update workshop signup availability.
+    
+    Args:
+        workshop_id: The unique identifier of the workshop
+    
+    Expected JSON body:
+    {
+        "signups_enabled": bool
+    }
+    
+    Returns:
+        200: Workshop signups updated successfully
+        400: Invalid signups_enabled value or malformed JSON
+        404: Workshop not found
+    """
+    try:
+        data = request.get_json()
+        
+        if data is None:
+            return jsonify({
+                "success": False,
+                "error": "Request body must be valid JSON",
+                "data": {}
+            }), 400
+        
+        # Extract signups_enabled from request body
+        signups_enabled = data.get("signups_enabled")
+        
+        # Get validator from app context
+        validator = current_app.config['validator']
+        
+        # Validate signups_enabled
+        is_valid, errors = validator.validate_signups_enabled(signups_enabled)
+        
+        if not is_valid:
+            return jsonify({
+                "success": False,
+                "error": "; ".join(errors),
+                "data": {}
+            }), 400
+        
+        # Call service to update signups
+        workshop_service = get_workshop_service()
+        response, status_code = workshop_service.update_signups(workshop_id, signups_enabled)
+        return jsonify(response), status_code
+    
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": "Request body must be valid JSON",
+            "data": {}
+        }), 400
